@@ -1,24 +1,38 @@
 <!DOCTYPE html>
-<html lang="th" class="dark">
+<html lang="th" data-theme="nayu" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ตารางเรียน IT.4501</title>
+    <title>ตารางเรียน IT.4501 • 3D Fantasy UI</title>
     
     <link rel="icon" href="https://i.pinimg.com/1200x/06/25/96/0625966922ea723134c4ab6f5e32cf39.jpg" type="image/png">
 
-    <!-- Google Fonts: Sarabun & Kanit -->
+    <!-- Google Fonts: Cinzel, Sarabun & Kanit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Kanit:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- Library สำหรับแปลง HTML ตารางเรียนเป็นรูปภาพ PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- ป้องกันหน้าเว็บกระพริบธีมเดิมก่อนโหลด JS -->
     <script>
+        (function() {
+            const savedTheme = localStorage.getItem('IT4501_theme_v2') || 'nayu';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            if (savedTheme === 'nayu' || savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -26,6 +40,7 @@
                     fontFamily: {
                         sans: ['Sarabun', 'sans-serif'],
                         heading: ['Kanit', 'sans-serif'],
+                        fantasy: ['Cinzel', 'serif'],
                     }
                 }
             }
@@ -33,199 +48,582 @@
     </script>
 
     <style>
-        body { font-family: 'Sarabun', sans-serif; transition: background-color 0.3s ease, color 0.3s ease; }
-        h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Kanit', sans-serif; }
-        @keyframes pulseBorder {
-            0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7); }
-            70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+        /* ระบบตัวแปรสีสำหรับ 4 ธีม */
+        :root, [data-theme="nayu"] {
+            --bg-body: #050d0c;
+            --bg-overlay: radial-gradient(circle at 60% 25%, rgba(56, 189, 248, 0.14), transparent 45%),
+                          radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.12), transparent 50%),
+                          linear-gradient(135deg, #061311 0%, #091d1c 45%, #04090e 100%);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --panel-bg: rgba(7, 18, 22, 0.72);
+            --panel-border: rgba(212, 175, 55, 0.35);
+            --gold: #e8c97e;
+            --glow-blue: #38bdf8;
+            --accent-bg: linear-gradient(90deg, rgba(56, 189, 248, 0.32) 0%, rgba(56, 189, 248, 0.04) 100%);
+            --progress-track: rgba(15, 23, 42, 0.85);
+            --progress-fill: linear-gradient(90deg, #0ea5e9, #38bdf8, #fde047);
         }
-        .active-class-card { border: 2px solid #0284c7 !important; animation: pulseBorder 2s infinite; }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-overlay: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --panel-bg: rgba(15, 23, 42, 0.82);
+            --panel-border: rgba(99, 102, 241, 0.35);
+            --gold: #fbbf24;
+            --glow-blue: #818cf8;
+            --accent-bg: linear-gradient(90deg, rgba(99, 102, 241, 0.3) 0%, transparent 100%);
+            --progress-track: #1e293b;
+            --progress-fill: linear-gradient(90deg, #38bdf8, #818cf8);
+        }
+
+        [data-theme="orizon"] {
+            --bg-body: #e8f1fb;
+            --bg-overlay: linear-gradient(135deg, #dbeafe 0%, #eff6ff 50%, #bae6fd 100%);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --panel-bg: rgba(255, 255, 255, 0.82);
+            --panel-border: rgba(59, 130, 246, 0.4);
+            --gold: #2563eb;
+            --glow-blue: #0284c7;
+            --accent-bg: linear-gradient(90deg, rgba(59, 130, 246, 0.2) 0%, transparent 100%);
+            --progress-track: #cbd5e1;
+            --progress-fill: linear-gradient(90deg, #2563eb, #38bdf8);
+        }
+
+        [data-theme="cartoon"] {
+            --bg-body: #fdf8ee;
+            --bg-overlay: linear-gradient(135deg, #fef3c7 0%, #fffbeb 55%, #fde68a 100%);
+            --text-main: #292524;
+            --text-muted: #57534e;
+            --panel-bg: rgba(255, 253, 247, 0.88);
+            --panel-border: rgba(245, 158, 11, 0.55);
+            --gold: #d97706;
+            --glow-blue: #f59e0b;
+            --accent-bg: linear-gradient(90deg, rgba(245, 158, 11, 0.25) 0%, transparent 100%);
+            --progress-track: #fef3c7;
+            --progress-fill: linear-gradient(90deg, #ea580c, #f59e0b);
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-body);
+            background-image: var(--bg-overlay);
+            background-attachment: fixed;
+            color: var(--text-main);
+            transition: background 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Kanit', sans-serif; }
+
+        /* สไตล์กรอบกระจก RPG + ขอบทอง 3D */
+        .rpg-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--panel-border);
+            box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        /* เอฟเฟกต์ 3D Perspective สำหรับการ์ด */
+        .stage-3d {
+            perspective: 1200px;
+        }
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+            will-change: transform;
+        }
+        .card-3d:hover {
+            box-shadow: 0 22px 35px -12px rgba(0, 0, 0, 0.65), 0 0 20px -4px var(--glow-blue);
+            border-color: var(--glow-blue) !important;
+        }
+        .card-3d-inner {
+            transform: translateZ(18px);
+        }
+
+        /* เมนูด้านซ้ายสไตล์เกม NAYU */
+        .rpg-nav-btn {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            padding: 0.65rem 1rem;
+            text-align: left;
+            transition: all 0.25s ease;
+            border-left: 2px solid transparent;
+        }
+        .rpg-nav-btn .diamond-icon {
+            width: 34px;
+            height: 34px;
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--panel-border);
+            background: rgba(15, 23, 42, 0.65);
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+        .rpg-nav-btn .diamond-icon i {
+            transform: rotate(-45deg);
+            color: var(--gold);
+            font-size: 0.85rem;
+        }
+        .rpg-nav-btn:hover, .rpg-nav-btn.active {
+            background: var(--accent-bg);
+            border-left-color: var(--glow-blue);
+        }
+        .rpg-nav-btn:hover .diamond-icon, .rpg-nav-btn.active .diamond-icon {
+            border-color: var(--glow-blue);
+            box-shadow: 0 0 14px var(--glow-blue);
+            background: rgba(14, 165, 233, 0.25);
+        }
+        .rpg-nav-btn.active .nav-label {
+            color: #ffffff;
+            text-shadow: 0 0 10px var(--glow-blue);
+        }
+
+        /* Progress Bar เรืองแสง */
+        .theme-progress-track { background-color: var(--progress-track); }
+        .theme-progress-fill {
+            background: var(--progress-fill);
+            box-shadow: 0 0 12px var(--glow-blue);
+            transition: width 0.6s ease;
+        }
+
+        /* แอนิเมชันการ์ดคาบปัจจุบัน */
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
+            70% { box-shadow: 0 0 24px 6px rgba(56, 189, 248, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+        }
+        .active-class-card {
+            border: 2px solid #38bdf8 !important;
+            animation: pulseGlow 2.2s infinite;
+        }
+
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #1e293b; }
-        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #071314; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+<body class="antialiased min-h-screen flex flex-col">
 
-    <!-- Header Navigation -->
-    <header class="bg-slate-900 dark:bg-slate-950 text-white shadow-md sticky top-0 z-40 border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-indigo-500/30">
-                    <i class="fa-solid fa-graduation-cap"></i>
+    <!-- พื้นหลังละอองแสงหิ่งห้อย (Fireflies) -->
+    <canvas id="firefliesCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Main RPG Layout Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full relative z-10">
+
+        <!-- TOP BAR: โลโก้ + นาฬิกา + ปุ่มเลือกธีม -->
+        <header class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full border border-amber-300/60 bg-slate-950/70 flex items-center justify-center shadow-[0_0_20px_rgba(232,201,126,0.35)]">
+                    <i class="fa-solid fa-compass text-2xl text-amber-300"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold font-heading leading-none tracking-tight text-white">ตารางเรียนนักศึกษา ห้อง IT.4501</h1>
-                    <p class="text-xs text-indigo-200 mt-1 flex items-center gap-1.5">
-                        <span id="headerAcademicWeek" class="bg-indigo-800/80 px-2 py-0.5 rounded text-[11px] font-medium text-indigo-100 border border-indigo-700/50">กำลังคำนวณสัปดาห์...</span>
-                        <span>• ระบบตารางเรียน</span>
+                    <h1 class="text-2xl sm:text-3xl font-bold font-fantasy tracking-widest leading-none" style="color: var(--gold);">IT.4501</h1>
+                    <p class="text-[11px] uppercase tracking-[0.2em] opacity-75 mt-1 flex items-center gap-2">
+                        <span id="headerAcademicWeek">กำลังคำนวณสัปดาห์...</span>
+                        <span>• LANNA POLY</span>
                     </p>
                 </div>
-                <a href="https://www.lannapoly.ac.th/web/calendar/" target="_blank" rel="noopener noreferrer"
-           class="flex items-center space-x-2 bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold shadow-lg shadow-amber-500/20 transition-all transform hover:scale-105 border border-amber-300">
-          <i class="fa-solid fa-calendar-days"></i>
-          <span class="hidden sm:inline">ปฏิทิน Lanna Poly</span>
-          <span class="sm:hidden">ปฏิทิน</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-80"></i>
-        </a>
             </div>
 
-            <div class="flex items-center gap-3">
-                <button onclick="toggleDarkMode()" id="themeToggleBtn" class="p-2.5 rounded-xl bg-slate-800 dark:bg-slate-800/80 hover:bg-slate-700 dark:hover:bg-slate-700 text-amber-400 dark:text-amber-300 border border-slate-700/60 shadow-inner transition active:scale-95">
-                    <i id="themeToggleIcon" class="fa-solid fa-moon text-base"></i>
-                </button>
-                <div class="hidden md:flex flex-col items-end px-3 py-1 bg-white/10 dark:bg-slate-800/60 rounded-lg backdrop-blur-sm border border-white/10 dark:border-slate-700/50">
+            <!-- ปุ่มเลือกธีม 4 ธีม + นาฬิกา -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="rpg-panel rounded-xl p-1 flex items-center gap-1" title="เลือกธีมเว็บไซต์">
+                    <button onclick="setTheme('nayu')" id="btn-theme-nayu" class="theme-pill px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-leaf"></i> <span class="hidden sm:inline">Nayu</span>
+                    </button>
+                    <button onclick="setTheme('dark')" id="btn-theme-dark" class="theme-pill px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-moon"></i> <span class="hidden sm:inline">Dark</span>
+                    </button>
+                    <button onclick="setTheme('orizon')" id="btn-theme-orizon" class="theme-pill px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-cloud"></i> <span class="hidden sm:inline">Sky</span>
+                    </button>
+                    <button onclick="setTheme('cartoon')" id="btn-theme-cartoon" class="theme-pill px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                        <i class="fa-solid fa-face-smile"></i> <span class="hidden sm:inline">Cream</span>
+                    </button>
+                </div>
+
+                <div class="rpg-panel px-4 py-1.5 rounded-xl flex flex-col items-end">
                     <span id="digitalClock" class="text-lg font-mono font-bold leading-none text-amber-300">00:00:00</span>
-                    <span id="currentDateStr" class="text-[11px] text-slate-300 font-light mt-0.5">--</span>
+                    <span id="currentDateStr" class="text-[11px] opacity-75 mt-0.5">--</span>
                 </div>
+            </div>
+        </header>
+
+        <!-- 2-COLUMN RPG GRID -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT SIDEBAR: เมนูทรงข้าวหลามตัดสไตล์เกม NAYU -->
+            <aside class="lg:col-span-3 space-y-4">
+                <nav class="rpg-panel rounded-2xl py-3 overflow-hidden space-y-1">
+                    <button onclick="switchTab('today')" id="tabBtn-today" class="tab-btn rpg-nav-btn active">
+                        <span class="diamond-icon"><i class="fa-solid fa-calendar-day"></i></span>
+                        <div>
+                            <div class="nav-label font-heading font-semibold text-sm tracking-wide">ตารางเรียนวันนี้</div>
+                            <div class="text-[10px] opacity-60">TODAY'S QUEST</div>
+                        </div>
+                    </button>
+
+                    <button onclick="switchTab('weekly')" id="tabBtn-weekly" class="tab-btn rpg-nav-btn">
+                        <span class="diamond-icon"><i class="fa-solid fa-calendar-week"></i></span>
+                        <div>
+                            <div class="nav-label font-heading font-semibold text-sm tracking-wide">ตารางเรียนสัปดาห์นี้</div>
+                            <div class="text-[10px] opacity-60">WEEKLY MAP</div>
+                        </div>
+                    </button>
+
+                    <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="tab-btn rpg-nav-btn">
+                        <span class="diamond-icon"><i class="fa-solid fa-calendar-check"></i></span>
+                        <div>
+                            <div class="nav-label font-heading font-semibold text-sm tracking-wide">ปฏิทิน & กิจกรรม</div>
+                            <div class="text-[10px] opacity-60">CALENDAR & EVENTS</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="goToQuickLinks()" class="rpg-nav-btn">
+                        <span class="diamond-icon"><i class="fa-solid fa-link"></i></span>
+                        <div>
+                            <div class="nav-label font-heading font-semibold text-sm tracking-wide text-sky-400">ลิงก์ด่วนที่ใช้บ่อย</div>
+                            <div class="text-[10px] opacity-60">QUICK LINKS</div>
+                        </div>
+                    </button>
+
+                    <a href="https://www.lannapoly.ac.th/web/calendar/" target="_blank" rel="noopener noreferrer" class="rpg-nav-btn">
+                        <span class="diamond-icon"><i class="fa-solid fa-calendar-days"></i></span>
+                        <div>
+                            <div class="nav-label font-heading font-semibold text-sm tracking-wide text-amber-300">ปฏิทิน Lanna Poly</div>
+                            <div class="text-[10px] opacity-60">EXTERNAL LINK</div>
+                        </div>
+                    </a>
+
+                    <button onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn rpg-nav-btn">
+                        <span class="diamond-icon"><i class="fa-solid fa-gear"></i></span>
+                        <div>
+                            <div class="nav-label font-heading font-semibold text-sm tracking-wide">ตั้งค่าระบบ</div>
+                            <div class="text-[10px] opacity-60">SETTINGS</div>
+                        </div>
+                    </button>
+                </nav>
+
+                <!-- กล่องสถานะระบบแจ้งเตือน -->
+                <div class="rpg-panel rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-lg border border-sky-400/40 bg-slate-950/60 flex items-center justify-center">
+                        <span id="autoNotifyStatusDot" class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_#34d399]"></span>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-widest opacity-60">System Status</div>
+                        <div id="autoNotifyStatusText" class="text-sm font-bold text-emerald-400">เปิดอยู่</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- RIGHT MAIN AREA: การ์ดสถานะ 3D + ตารางเรียน -->
+            <div class="lg:col-span-9 space-y-6 stage-3d">
+
+                <!-- 1. การ์ดสถานะคาบเรียน & เวลาคงเหลือ (3D Tilt Card) -->
+                <section id="liveStatusBanner" class="rpg-panel card-3d rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+                    <div class="card-3d-inner grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        
+                        <div class="md:col-span-7 flex items-start sm:items-center gap-4">
+                            <div id="statusIconBox" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border border-amber-300/40 bg-slate-950/60 flex items-center justify-center text-2xl text-sky-300 shadow-[0_0_20px_rgba(56,189,248,0.25)] flex-shrink-0">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 flex-wrap mb-1">
+                                    <span class="text-[10px] font-bold uppercase tracking-[0.2em] px-2 py-0.5 rounded border border-sky-400/40 bg-sky-500/15 text-sky-300">CURRENT CLASS</span>
+                                    <span id="liveWeekBadge" class="text-[10px] font-bold bg-amber-400 text-slate-950 px-2 py-0.5 rounded">สัปดาห์ที่ --</span>
+                                </div>
+                                <h2 id="currentSubjectTitle" class="text-xl sm:text-2xl font-bold font-heading leading-tight truncate">กำลังโหลดข้อมูลคาบเรียน...</h2>
+                                <p id="currentSubjectSub" class="text-xs sm:text-sm opacity-80 mt-1">โปรดรอสักครู่...</p>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-5">
+                            <div class="rounded-2xl p-4 bg-slate-950/75 border border-amber-300/35 shadow-inner">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                        <span id="countdownLabel" class="text-xs font-bold text-amber-300">เวลาคงเหลือในคาบนี้</span>
+                                    </div>
+                                    <span id="classProgressPercent" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-white/10 text-sky-300">0%</span>
+                                </div>
+
+                                <div id="timeRemainingCountdown" class="text-3xl font-mono font-bold tracking-wider text-amber-300 my-1">--:--:--</div>
+
+                                <div class="w-full h-2 theme-progress-track rounded-full overflow-hidden my-2.5">
+                                    <div id="classProgressBar" class="h-full theme-progress-fill rounded-full" style="width: 0%;"></div>
+                                </div>
+
+                                <div class="flex items-center justify-between text-[11px] pt-2 border-t border-white/10">
+                                    <span class="opacity-70"><i class="fa-solid fa-forward-step mr-1 text-sky-400"></i> ถัดไป:</span>
+                                    <span id="nextSubjectShort" class="font-bold text-white truncate max-w-[170px]">--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- TAB CONTENT 1: TODAY -->
+                <section id="tabContent-today" class="tab-content space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h3 class="text-lg font-bold font-heading flex items-center gap-2" style="color: var(--gold);">
+                            <i class="fa-solid fa-diamond text-xs text-sky-400"></i> รายการวิชาเรียนสำหรับวันนี้
+                        </h3>
+                        <span id="todayDateFullStr" class="text-xs font-medium rpg-panel px-3 py-1 rounded-full">--</span>
+                    </div>
+                    <div id="todayCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 stage-3d"></div>
+
+                    <!-- กล่องลิงก์ด่วน (Quick Links) -->
+                    <div id="quickLinksSection" class="rpg-panel rounded-2xl p-5 space-y-4 mt-6">
+                        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-3">
+                            <h3 class="text-base font-bold font-heading flex items-center gap-2" style="color: var(--gold);">
+                                <i class="fa-solid fa-link text-sky-400"></i> ลิงก์ด่วนที่ใช้บ่อย
+                            </h3>
+                            <button onclick="toggleQuickLinkForm()" class="px-3 py-1 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40 hover:bg-sky-500/30 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> เพิ่มลิงก์
+                            </button>
+                        </div>
+
+                        <!-- ฟอร์มเพิ่มลิงก์ด่วน -->
+                        <form id="quickLinkForm" onsubmit="addQuickLink(event)" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-950/40 p-3.5 rounded-xl border border-white/10">
+                            <input type="text" id="qlNameInput" required placeholder="ชื่อลิงก์ (เช่น Google Classroom)" class="sm:col-span-4 bg-slate-950/70 border border-white/10 text-xs rounded-lg p-2.5">
+                            <input type="url" id="qlUrlInput" required placeholder="https://..." class="sm:col-span-5 bg-slate-950/70 border border-white/10 text-xs rounded-lg p-2.5">
+                            <select id="qlIconInput" class="sm:col-span-2 bg-slate-950/80 border border-white/10 text-xs rounded-lg p-2.5">
+                                <option value="fa-globe">🌐 เว็บ</option>
+                                <option value="fa-graduation-cap">🎓 เรียน</option>
+                                <option value="fa-code">💻 โค้ด</option>
+                                <option value="fa-pen-nib">🎨 ดีไซน์</option>
+                                <option value="fa-folder-open">📁 ไฟล์</option>
+                            </select>
+                            <button type="submit" class="sm:col-span-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg py-2 transition" title="บันทึก">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </form>
+
+                        <!-- รายการปุ่มลิงก์ด่วน -->
+                        <div id="quickLinksGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+                    </div>
+                </section>
+
+                <!-- TAB CONTENT 2: WEEKLY -->
+                <section id="tabContent-weekly" class="tab-content hidden space-y-6">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold opacity-75 mr-1">กรองวัน:</span>
+                        <button onclick="filterWeeklyDay('all')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm">ทั้งหมด</button>
+                        <button onclick="filterWeeklyDay('mon')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold rpg-panel">จันทร์</button>
+                        <button onclick="filterWeeklyDay('tue')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold rpg-panel">อังคาร</button>
+                        <button onclick="filterWeeklyDay('wed')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold rpg-panel">พุธ</button>
+                        <button onclick="filterWeeklyDay('thu')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold rpg-panel">พฤหัสบดี</button>
+                        <button onclick="filterWeeklyDay('fri')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold rpg-panel">ศุกร์</button>
+
+                        <button onclick="exportScheduleToImage()" class="ml-auto px-4 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-lg hover:scale-105 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-camera"></i> บันทึกเป็นรูปภาพ (PNG)
+                        </button>
+                    </div>
+                    <div id="weeklyScheduleGrid" class="space-y-6"></div>
+                </section>
+
+                <!-- TAB CONTENT 3: CALENDAR & EVENTS -->
+                <section id="tabContent-calendar" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+                        <div class="xl:col-span-8 rpg-panel rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between flex-wrap gap-3">
+                                <h3 id="calendarMonthYearTitle" class="text-xl font-bold font-heading" style="color: var(--gold);">
+                                    มกราคม 2569
+                                </h3>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="changeCalendarMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-950/60 border border-white/10 hover:border-sky-400/60 transition flex items-center justify-center" title="เดือนก่อนหน้า">
+                                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                                    </button>
+                                    <button onclick="goToCalendarToday()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40 hover:bg-sky-500/30 transition">
+                                        วันนี้
+                                    </button>
+                                    <button onclick="changeCalendarMonth(1)" class="w-9 h-9 rounded-xl bg-slate-950/60 border border-white/10 hover:border-sky-400/60 transition flex items-center justify-center" title="เดือนถัดไป">
+                                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3 text-[11px] opacity-80 pb-2 border-b border-white/10">
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> วันสำคัญ / วันหยุด</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> กิจกรรม</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> สอบ / ส่งงาน</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> ส่วนตัว</span>
+                            </div>
+
+                            <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold opacity-75">
+                                <div class="text-rose-400 py-1">อา.</div>
+                                <div class="py-1">จ.</div>
+                                <div class="py-1">อ.</div>
+                                <div class="py-1">พ.</div>
+                                <div class="py-1">พฤ.</div>
+                                <div class="py-1">ศ.</div>
+                                <div class="text-sky-400 py-1">ส.</div>
+                            </div>
+
+                            <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
+                        </div>
+
+                        <div class="xl:col-span-4 space-y-5">
+                            <div class="rpg-panel rounded-2xl p-5 space-y-3">
+                                <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                                    <h4 class="text-sm font-bold font-heading flex items-center gap-2" style="color: var(--gold);">
+                                        <i class="fa-solid fa-star text-amber-300"></i> รายการประจำวัน
+                                    </h4>
+                                    <span id="selectedDateBadge" class="text-[11px] font-mono bg-white/10 px-2.5 py-0.5 rounded-full">--</span>
+                                </div>
+                                <div id="selectedDateEventsList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                                    <p class="text-xs opacity-60 text-center py-4">คลิกเลือกวันที่บนปฏิทินเพื่อดูรายละเอียด</p>
+                                </div>
+                            </div>
+
+                            <div class="rpg-panel rounded-2xl p-5 space-y-3">
+                                <h4 class="text-sm font-bold font-heading border-b border-white/10 pb-2 flex items-center gap-2" style="color: var(--gold);">
+                                    <i class="fa-solid fa-plus-circle text-emerald-400"></i> เพิ่มกิจกรรม / วันสำคัญเอง
+                                </h4>
+                                <form onsubmit="addCustomCalendarEvent(event)" class="space-y-3">
+                                    <div>
+                                        <label class="text-[11px] opacity-75 block mb-1">วันที่</label>
+                                        <input type="date" id="eventDateInput" required class="w-full bg-slate-950/60 border border-white/10 text-xs rounded-lg p-2.5">
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] opacity-75 block mb-1">ชื่อกิจกรรม / งานที่ต้องส่ง</label>
+                                        <input type="text" id="eventTitleInput" required placeholder="เช่น สอบกลางภาค, ส่งงาน Front-End" class="w-full bg-slate-950/60 border border-white/10 text-xs rounded-lg p-2.5">
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] opacity-75 block mb-1">ประเภท</label>
+                                        <select id="eventCategoryInput" class="w-full bg-slate-950/80 border border-white/10 text-xs rounded-lg p-2.5">
+                                            <option value="activity">🎉 กิจกรรม</option>
+                                            <option value="exam">📝 สอบ / ส่งงาน</option>
+                                            <option value="holiday">🏮 วันสำคัญ / วันหยุด</option>
+                                            <option value="personal">✨ ส่วนตัว / อื่นๆ</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] opacity-75 block mb-1">รายละเอียดเพิ่มเติม (ไม่บังคับ)</label>
+                                        <textarea id="eventNoteInput" rows="2" placeholder="เช่น เวลา 09:00 น. ห้อง ท.205" class="w-full bg-slate-950/60 border border-white/10 text-xs rounded-lg p-2.5"></textarea>
+                                    </div>
+                                    <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-xs py-2.5 rounded-xl shadow-lg transition">
+                                        <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกกิจกรรมลงปฏิทิน
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- TAB CONTENT 4: SETTINGS -->
+                <section id="tabContent-settings" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="rpg-panel rounded-2xl p-6 space-y-4">
+                            <h3 class="text-base font-bold font-heading border-b border-white/10 pb-3" style="color: var(--gold);">ตั้งค่า Google Chat Webhook</h3>
+                            <input type="text" id="webhookUrlInput" readonly class="w-full bg-slate-950/60 border border-white/10 text-xs rounded-lg p-3 font-mono" value="">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button onclick="testGoogleChatWebhook()" class="bg-sky-500/20 text-sky-300 border border-sky-400/40 px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-sky-500/30 transition">ทดสอบส่งข้อความ</button>
+                                <button onclick="sendDailyScheduleToGoogleChat()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-emerald-500 transition">ส่งตารางเรียนวันนี้ทันที</button>
+                            </div>
+                        </div>
+                        <div class="rpg-panel rounded-2xl p-6 space-y-4">
+                            <h3 class="text-base font-bold font-heading border-b border-white/10 pb-3" style="color: var(--gold);">ตั้งค่าวันเปิดเทอมวันแรก</h3>
+                            <input type="date" id="semesterStartDateInput" onchange="updateSemesterStartDate(this.value)" class="w-full bg-slate-950/60 border border-white/10 text-xs rounded-lg p-2.5">
+                            <div class="bg-amber-500/10 border border-amber-400/30 p-4 rounded-xl text-center">
+                                <div id="settingsCurrentWeekStr" class="text-2xl font-bold font-heading text-amber-300">สัปดาห์ที่ --</div>
+                                <span id="settingsWeekDateRange" class="text-xs text-amber-200 font-medium block mt-1">-- ถึง --</span>
+                            </div>
+                        </div>
+
+                        <!-- กล่องสำรองและกู้คืนข้อมูล (Export / Import JSON) -->
+                        <div class="rpg-panel rounded-2xl p-6 space-y-4 md:col-span-2">
+                            <h3 class="text-base font-bold font-heading border-b border-white/10 pb-3 flex items-center gap-2" style="color: var(--gold);">
+                                <i class="fa-solid fa-database text-sky-400"></i> สำรอง / กู้คืนข้อมูล (Backup & Restore)
+                            </h3>
+                            <p class="text-xs opacity-75">บันทึกกิจกรรมในปฏิทิน ลิงก์ด่วน ธีมที่เลือก และวันเปิดเทอม เก็บไว้เป็นไฟล์ <code>.json</code> เพื่อย้ายไปเปิดเครื่องอื่น หรือป้องกันข้อมูลหาย</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button onclick="exportBackupJSON()" class="bg-sky-500/20 text-sky-300 border border-sky-400/40 px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-sky-500/30 transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-download"></i> ส่งออกไฟล์สำรอง (.json)
+                                </button>
+                                <label class="bg-amber-500/20 text-amber-300 border border-amber-400/40 px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-amber-500/30 transition flex items-center justify-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-upload"></i> นำเข้าไฟล์สำรอง (.json)
+                                    <input type="file" id="importBackupInput" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
             </div>
         </div>
-    </header>
-
-    <!-- Main Content Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
-
-        <!-- Top Live Status Banner -->
-        <section id="liveStatusBanner" class="bg-gradient-to-r from-sky-600 via-indigo-600 to-indigo-800 dark:from-sky-950 dark:via-indigo-950 dark:to-slate-900 border border-transparent dark:border-slate-800 rounded-2xl p-4 sm:p-5 text-white shadow-lg mb-6 relative overflow-hidden">
-            <div class="absolute -right-6 -bottom-6 opacity-10 text-9xl text-white pointer-events-none">
-                <i class="fa-solid fa-clock"></i>
-            </div>
-            
-            <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div class="flex items-start sm:items-center gap-3.5">
-                    <div id="statusIconBox" class="w-12 h-12 rounded-xl bg-white/20 dark:bg-slate-800/50 backdrop-blur-md flex items-center justify-center text-2xl flex-shrink-0 border border-white/10">
-                        <i class="fa-solid fa-book-open"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-full text-sky-100 dark:text-sky-300 border border-white/10">สถานะคาบเรียนปัจจุบัน</span>
-                            <span id="liveWeekBadge" class="text-xs font-bold bg-amber-400 text-slate-900 px-2.5 py-0.5 rounded-full">สัปดาห์ที่ --</span>
-                        </div>
-                        <h2 id="currentSubjectTitle" class="text-xl sm:text-2xl font-bold font-heading mt-1">กำลังโหลดข้อมูลคาบเรียน...</h2>
-                        <p id="currentSubjectSub" class="text-sm text-sky-100 dark:text-slate-300 mt-0.5">โปรดรอสักครู่...</p>
-                    </div>
-                </div>
-
-                <!-- Dynamic Countdown Box (สลับระหว่างเวลานับหมดคาบ vs เวลาถอยหลังข้ามวัน) -->
-                <div class="bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-md border border-white/10 dark:border-slate-700/60 px-4 py-2.5 rounded-xl flex items-center gap-4 w-full md:w-auto justify-between">
-                    <div>
-                        <div id="countdownLabel" class="text-[11px] text-sky-200 dark:text-slate-400">เวลาคงเหลือ</div>
-                        <div id="timeRemainingCountdown" class="text-xl font-mono font-bold text-amber-300">--:--:--</div>
-                    </div>
-                    <div class="h-8 w-px bg-white/20 dark:bg-slate-700"></div>
-                    <div>
-                        <div class="text-[11px] text-sky-200 dark:text-slate-400">วิชาถัดไป / วันถัดไป</div>
-                        <div id="nextSubjectShort" class="text-xs font-semibold text-white max-w-[120px] truncate">--</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Navigation Tabs -->
-        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto">
-            <div class="flex space-x-2 sm:space-x-4">
-                <button onclick="switchTab('today')" id="tabBtn-today" class="tab-btn px-4 py-2.5 font-heading text-sm font-semibold border-b-2 border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 flex items-center gap-2 whitespace-nowrap">
-                    <i class="fa-solid fa-calendar-day"></i> ตารางเรียนวันนี้
-                </button>
-                <button onclick="switchTab('weekly')" id="tabBtn-weekly" class="tab-btn px-4 py-2.5 font-heading text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
-                    <i class="fa-solid fa-calendar-week"></i> ตารางเรียนสัปดาห์นี้
-                </button>
-                <a href="mystic_tarot_application.html" id="tabBtn-game" class="tab-btn px-4 py-2.5 font-heading text-sm font-semibold border-b-2 border-transparent text-emerald-500 dark:text-emerald-400 hover:text-emerald-600 flex items-center gap-2 whitespace-nowrap decoration-none">
-    <i class="fa-solid fa-spa"></i> ดูดวงไพ่ทาโรต์
-</a>
-            </div>
-
-            <div class="hidden lg:flex items-center gap-2 text-xs bg-white dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
-                <span id="autoNotifyStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="text-slate-600 dark:text-slate-300">สถานะระบบ:</span>
-                <span id="autoNotifyStatusText" class="font-bold text-emerald-600 dark:text-emerald-400">เปิดอยู่</span>
-            </div>
-        </div>
-
-        <!-- TAB CONTENT 1: TODAY -->
-        <section id="tabContent-today" class="tab-content space-y-4">
-            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-                <h3 class="text-lg font-bold font-heading text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                    <i class="fa-solid fa-calendar-check text-indigo-600 dark:text-indigo-400"></i> รายการวิชาเรียนสำหรับวันนี้
-                </h3>
-                <span id="todayDateFullStr" class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-200/60 dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-300/40 dark:border-slate-700">--</span>
-            </div>
-            <div id="todayCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </section>
-
-        <!-- TAB CONTENT 2: WEEKLY -->
-        <section id="tabContent-weekly" class="tab-content hidden space-y-6">
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">กรองวัน:</span>
-                <button onclick="filterWeeklyDay('all')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-sm">ทั้งหมด</button>
-                <button onclick="filterWeeklyDay('mon')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">จันทร์</button>
-                <button onclick="filterWeeklyDay('tue')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">อังคาร</button>
-                <button onclick="filterWeeklyDay('wed')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">พุธ</button>
-                <button onclick="filterWeeklyDay('thu')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">พฤหัสบดี</button>
-                <button onclick="filterWeeklyDay('fri')" class="day-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">ศุกร์</button>
-            </div>
-            <div id="weeklyScheduleGrid" class="space-y-6"></div>
-        </section>
-
-        <!-- TAB CONTENT 3: ZEN CLICKER GAME -->
-        <section id="tabContent-game" class="tab-content hidden space-y-6">
-            <div id="itGameContainer"></div>
-        </section>
-
-        <!-- TAB CONTENT 4: SETTINGS -->
-        <section id="tabContent-settings" class="tab-content hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-sm space-y-5">
-                    <h3 class="text-base font-bold font-heading text-slate-800 dark:text-slate-100 border-b pb-3">ตั้งค่า Google Chat Webhook</h3>
-                    <div class="space-y-3">
-                        <input type="text" id="webhookUrlInput" readonly class="w-full bg-slate-50 dark:bg-slate-900 border text-xs rounded-lg p-3 font-mono" value="">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <button onclick="testGoogleChatWebhook()" class="bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 border border-indigo-200 px-4 py-2.5 rounded-xl text-xs font-bold">ทดสอบส่งข้อความ</button>
-                            <button onclick="sendDailyScheduleToGoogleChat()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold">ส่งตารางเรียนวันนี้ทันที</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700/80 shadow-sm space-y-4">
-                    <h3 class="text-base font-bold font-heading text-slate-800 dark:text-slate-100 border-b pb-3">ตั้งค่าวันเปิดเทอมวันแรก</h3>
-                    <input type="date" id="semesterStartDateInput" onchange="updateSemesterStartDate(this.value)" class="w-full bg-slate-50 dark:bg-slate-900 border text-xs rounded-lg p-2.5">
-                    <div class="bg-amber-50 dark:bg-amber-950/40 p-4 rounded-xl text-center">
-                        <div id="settingsCurrentWeekStr" class="text-2xl font-bold font-heading text-amber-900 dark:text-amber-200">สัปดาห์ที่ --</div>
-                        <span id="settingsWeekDateRange" class="text-xs text-amber-700 dark:text-amber-300 font-medium block mt-1">-- ถึง --</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
+    </div>
 
     <!-- Footer -->
-    <footer class="bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 py-4 mt-8">
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex justify-between">
+    <footer class="rpg-panel border-x-0 border-b-0 py-4 mt-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs opacity-70 flex justify-between">
             <div>© 2569 เจษฎากร พิทักษ์ ห้อง IT.4501</div>
-            <div>ตารางเรียน • IT.4501</div>
+            <div>Ver. 2.3 • 3D Fantasy UI + Quick Links & Backup</div>
         </div>
     </footer>
 
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
-    <!-- Modular Script Imports -->
-    <script src="schedule-data.js"></script>
-    
-    <div id="classDetailModal" class="hidden fixed inset-0 z-[100] items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" onclick="if(event.target===this)closeClassDetails()">
-      <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 shadow-2xl">
-        <div class="bg-gradient-to-r from-indigo-700 to-violet-700 text-white p-6 flex items-start justify-between gap-4">
-          <div><p class="text-xs uppercase tracking-widest text-indigo-200">รายละเอียดวิชา</p><h2 id="classDetailSubject" class="text-2xl sm:text-3xl font-bold font-heading mt-1">รายละเอียดวิชา</h2><p id="classDetailStatus" class="text-sm mt-2 text-indigo-100"></p></div>
-          <button onclick="closeClassDetails()" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button>
+    <!-- Modal รายละเอียดวิชา -->
+    <div id="classDetailModal" class="hidden fixed inset-0 z-[100] items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" onclick="if(event.target===this)closeClassDetails()">
+        <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl rpg-panel shadow-2xl">
+            <div class="bg-gradient-to-r from-sky-900/90 to-indigo-900/90 text-white p-6 flex items-start justify-between gap-4 border-b border-amber-300/30">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-amber-300">รายละเอียดวิชา</p>
+                    <h2 id="classDetailSubject" class="text-2xl sm:text-3xl font-bold font-heading mt-1">รายละเอียดวิชา</h2>
+                    <p id="classDetailStatus" class="text-sm mt-2 text-sky-200"></p>
+                </div>
+                <button onclick="closeClassDetails()" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 grid sm:grid-cols-[180px_1fr] gap-6">
+                <div>
+                    <img id="classDetailImage" class="hidden w-full aspect-[3/4] object-cover rounded-2xl border border-white/20" alt="ภาพประกอบรายวิชา">
+                    <div class="text-6xl text-sky-300/50 text-center py-8"><i class="fa-solid fa-book-open-reader"></i></div>
+                </div>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-4 rounded-xl bg-slate-950/50 border border-white/10"><p class="text-xs opacity-60">วันเรียน</p><p id="classDetailDay" class="font-bold mt-1"></p></div>
+                        <div class="p-4 rounded-xl bg-slate-950/50 border border-white/10"><p class="text-xs opacity-60">เวลา</p><p id="classDetailTime" class="font-bold mt-1"></p></div>
+                        <div class="p-4 rounded-xl bg-slate-950/50 border border-white/10 col-span-2"><p class="text-xs opacity-60">ห้องเรียน</p><p id="classDetailRoom" class="font-bold mt-1"></p></div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-950/50 border border-white/10"><p class="text-xs opacity-60">อาจารย์ผู้สอน</p><p id="classDetailTeacher" class="font-semibold mt-1"></p></div>
+                    <div class="p-4 rounded-xl bg-slate-950/50 border border-white/10"><p class="text-xs opacity-60">รายละเอียดวิชา</p><p id="classDetailDescription" class="mt-1 leading-relaxed"></p></div>
+                </div>
+            </div>
         </div>
-        <div class="p-6 grid sm:grid-cols-[180px_1fr] gap-6">
-          <div><img id="classDetailImage" class="hidden w-full aspect-[3/4] object-cover rounded-2xl border border-slate-200 dark:border-slate-700" alt="ภาพประกอบรายวิชา"><div class="text-6xl text-indigo-300 text-center py-8"><i class="fa-solid fa-book-open-reader"></i></div></div>
-          <div class="space-y-4"><div class="grid grid-cols-2 gap-3"><div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800"><p class="text-xs text-slate-500">วันเรียน</p><p id="classDetailDay" class="font-bold mt-1"></p></div><div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800"><p class="text-xs text-slate-500">เวลา</p><p id="classDetailTime" class="font-bold mt-1"></p></div><div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 col-span-2"><p class="text-xs text-slate-500">ห้องเรียน</p><p id="classDetailRoom" class="font-bold mt-1"></p></div></div><div class="p-4 rounded-xl border border-indigo-100 dark:border-indigo-900"><p class="text-xs text-slate-500">อาจารย์ผู้สอน</p><p id="classDetailTeacher" class="font-semibold mt-1"></p></div><div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700"><p class="text-xs text-slate-500">รายละเอียดวิชา</p><p id="classDetailDescription" class="mt-1 leading-relaxed"></p></div></div>
-        </div>
-      </div>
     </div>
 
-<script src="app.js"></script>
-    <script src="it-craft-game.js"></script>
+    <!-- Modular Script Imports -->
+    <script src="schedule-data.js"></script>
+    <script src="app.js"></script>
+
+    <!-- สคริปต์เพิ่มเอฟเฟกต์เอียง 3D ตามเมาส์ -->
+    <script>
+        document.addEventListener('mousemove', (e) => {
+            document.querySelectorAll('.card-3d').forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const isInside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+                if (isInside) {
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    card.style.transform = `rotateX(${-y * 6}deg) rotateY(${x * 6}deg) translateZ(8px)`;
+                } else {
+                    card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+                }
+            });
+        });
+    </script>
 </body>
 </html>
